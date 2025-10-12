@@ -1,17 +1,14 @@
 #!/bin/bash
 
-echo "Creating RBAC roles for PropDevelopment..."
+echo "Создаю роли RBAC для PropDevelopment..."
 
-# СНАЧАЛА создаем namespaces для разделения доменов
-echo "Creating namespaces..."
+echo "Создаю неймспейсы..."
 kubectl create namespace smart-home --dry-run=client -o yaml | kubectl apply -f -
 kubectl create namespace tenant-core --dry-run=client -o yaml | kubectl apply -f -
 kubectl create namespace partner-integration --dry-run=client -o yaml | kubectl apply -f -
 
-# 1. ClusterRole для полного администратора (используем встроенную)
-echo "Using built-in cluster-admin role..."
+echo "Использую встроенную cluster-admin роль..."
 
-# 2. Role для администратора namespace
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -24,7 +21,6 @@ rules:
   verbs: ["*"]
 EOF
 
-# 3. ClusterRole для просмотра ресурсов
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -42,7 +38,6 @@ rules:
   verbs: ["get", "list", "watch"]
 EOF
 
-# 4. ClusterRole для конфигурирования кластера
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -63,7 +58,6 @@ rules:
   verbs: ["get", "list", "watch", "create", "update", "patch"]
 EOF
 
-# 5. Role для чтения секретов (для интеграции с системой "Умный дом")
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -79,5 +73,5 @@ rules:
   verbs: ["get", "list", "watch"]
 EOF
 
-echo "All roles created successfully!"
+echo "Все роли созданы успешно!"
 

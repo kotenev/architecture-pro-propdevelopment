@@ -1,8 +1,7 @@
 #!/bin/bash
 
-echo "Binding roles to users for PropDevelopment..."
+echo "Привязываю роли к пользователям для PropDevelopment..."
 
-# 1. Привязываем cluster-admin к devops-admin
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -18,12 +17,11 @@ subjects:
   apiGroup: rbac.authorization.k8s.io
 EOF
 
-# 2. Привязываем namespace-admin к developer в namespace smart-home
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: developer-john-binding
+  name: developer-binding
   namespace: smart-home
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -31,11 +29,10 @@ roleRef:
   name: namespace-admin
 subjects:
 - kind: User
-  name: developer-john
+  name: developer
   apiGroup: rbac.authorization.k8s.io
 EOF
 
-# 3. Привязываем view-only к security-analyst (на уровне кластера)
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -51,7 +48,6 @@ subjects:
   apiGroup: rbac.authorization.k8s.io
 EOF
 
-# 4. Привязываем secret-reader к smart-home-operator в namespace smart-home
 cat <<EOF | kubectl apply -f -
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -68,7 +64,6 @@ subjects:
   apiGroup: rbac.authorization.k8s.io
 EOF
 
-# 5. Создаем ServiceAccount для интеграции с партнерской системой "Умный дом"
 kubectl create serviceaccount smart-home-service -n smart-home --dry-run=client -o yaml | kubectl apply -f -
 
 cat <<EOF | kubectl apply -f -
@@ -87,11 +82,10 @@ subjects:
   namespace: smart-home
 EOF
 
-echo "All role bindings created successfully!"
+echo "Все роли успешно созданы!"
 
-# Проверка созданных привязок
 echo ""
-echo "Verifying RBAC setup:"
+echo "Проверяю настройки RBAC:"
 echo "====================="
 kubectl get clusterroles | grep -E "(cluster-configurator|view-only)"
 kubectl get roles -n smart-home
