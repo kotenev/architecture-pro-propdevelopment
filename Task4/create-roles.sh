@@ -2,6 +2,12 @@
 
 echo "Creating RBAC roles for PropDevelopment..."
 
+# СНАЧАЛА создаем namespaces для разделения доменов
+echo "Creating namespaces..."
+kubectl create namespace smart-home --dry-run=client -o yaml | kubectl apply -f -
+kubectl create namespace tenant-core --dry-run=client -o yaml | kubectl apply -f -
+kubectl create namespace partner-integration --dry-run=client -o yaml | kubectl apply -f -
+
 # 1. ClusterRole для полного администратора (используем встроенную)
 echo "Using built-in cluster-admin role..."
 
@@ -73,9 +79,5 @@ rules:
   verbs: ["get", "list", "watch"]
 EOF
 
-# Создаем namespaces для разделения доменов
-kubectl create namespace smart-home --dry-run=client -o yaml | kubectl apply -f -
-kubectl create namespace tenant-core --dry-run=client -o yaml | kubectl apply -f -
-kubectl create namespace partner-integration --dry-run=client -o yaml | kubectl apply -f -
-
 echo "All roles created successfully!"
+
